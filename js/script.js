@@ -192,6 +192,7 @@ function startExplosion(message) {
     });
 
 }
+
 function getTextPositions(message) {
 
     const textCanvas = document.createElement("canvas");
@@ -202,22 +203,53 @@ function getTextPositions(message) {
     const textCtx = textCanvas.getContext("2d");
 
     // Chọn font theo nội dung
-    let fontFamily = message === "Anh iu ♥"
+    const fontFamily = message === "Anh iu ♥"
         ? "Dancing Script"
         : "Cormorant Garamond";
 
-    let fontSize = message === "Anh iu ♥" ? 110 : 100;
+    // Kích thước font tối đa
+    const maxFontSize = message === "Anh iu ♥" ? 110 : 100;
+
+    // Tính font responsive theo kích thước màn hình
+    let fontSize = Math.min(
+        maxFontSize,
+        canvasWidth * (message === "Anh iu ♥" ? 0.22 : 0.14),
+        canvasHeight * 0.16
+    );
+
+    // Thiết lập font
+    textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
+
+    // Giới hạn chiều rộng chữ ở 90% màn hình
+    const maxTextWidth = canvasWidth * 0.75;
+
+    // Giới hạn chiều cao chữ
+    const maxTextHeight = canvasHeight * 0.2;
+
+    // Đo kích thước chữ
+    const metrics = textCtx.measureText(message);
+
+    const textWidth = metrics.width;
+
+    const textHeight =
+        metrics.actualBoundingBoxAscent +
+        metrics.actualBoundingBoxDescent;
+
+    // Tính tỷ lệ thu nhỏ
+    const widthScale = maxTextWidth / textWidth;
+
+    const heightScale = textHeight > 0
+        ? maxTextHeight / textHeight
+        : 1;
+
+    const scale = Math.min(1, widthScale, heightScale);
+
+    // Điều chỉnh font
+    fontSize *= scale;
 
     textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
 
-    // Tự động điều chỉnh kích thước để chữ không tràn màn hình
-    let textWidth = textCtx.measureText(message).width;
-
-    if (textWidth > canvasWidth * 0.85) {
-        fontSize *= (canvasWidth * 0.85) / textWidth;
-        textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
-    }
-
+    // Căn giữa chữ
     textCtx.textAlign = "center";
     textCtx.textBaseline = "middle";
     textCtx.fillStyle = "white";
@@ -228,6 +260,7 @@ function getTextPositions(message) {
         canvasHeight / 2
     );
 
+    // Lấy dữ liệu hình ảnh
     const imageData = textCtx.getImageData(
         0,
         0,
@@ -255,6 +288,9 @@ function getTextPositions(message) {
 
     return positions;
 }
+
+
+
 function formText(message) {
 
     let positions = getTextPositions(message);
@@ -265,20 +301,29 @@ function formText(message) {
     heartZoom = 1.5;
     targetZoom = 1.5;
 
+    const zoomCorrection = 1.5;
+
     particles.forEach((particle, index) => {
 
         let point = positions[
             Math.floor(index * positions.length / particles.length)
         ];
 
-        particle.targetX = point.x - canvasWidth / 2;
-        particle.targetY = point.y - canvasHeight / 2;
+        if (!point) return;
+
+        // Bù lại hệ số phóng đại 3D
+        particle.targetX =
+            (point.x - canvasWidth / 2) / zoomCorrection;
+
+        particle.targetY =
+            (point.y - canvasHeight / 2) / zoomCorrection;
 
         particle.targetZ = (Math.random() - 0.5) * 5;
 
     });
 
 }
+
 for (let i = 0; i < 1000; i++) {
     particles.push(new Particle());
 }
@@ -909,8 +954,8 @@ function showResult() {
 
     // Ẩn màn hình câu hỏi
     quizScreen.classList.remove("show");
-console.log("Các đáp án đã chọn:", selectedAnswers);
-console.log("Có kích hoạt bí mật:", checkSecretMode());
+    console.log("Các đáp án đã chọn:", selectedAnswers);
+    console.log("Có kích hoạt bí mật:", checkSecretMode());
     // Kiểm tra chế độ bí mật trước tiên
     if (checkSecretMode()) {
 
@@ -980,9 +1025,9 @@ joinButton.addEventListener("click", function () {
 
     // Đưa về câu hỏi đầu tiên
     currentQuestionIndex = 0;
-correctAnswers = 0;
-selectedAnswers = Array(10).fill(null);
-isSecretMode = false;
+    correctAnswers = 0;
+    selectedAnswers = Array(10).fill(null);
+    isSecretMode = false;
 
     // Hiển thị câu hỏi
     showQuestion();

@@ -40,7 +40,23 @@ body {
 
     gap: 25px;
 }
-
+.sidebar{
+    width: 300px;
+}
+@media (max-width:1024px) {
+    .container{
+        width: 100%;
+        padding: 0 20px;
+    }
+}
+@media (min-width: 768px){
+    .container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+    }
+}
 #startButton {
     padding: 15px 35px;
 
@@ -717,3 +733,4 @@ body.solar-mode .container {
 #secretLetterContent.active {
     display: block;
 }
+
