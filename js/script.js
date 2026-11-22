@@ -202,63 +202,69 @@ function getTextPositions(message) {
 
     const textCtx = textCanvas.getContext("2d");
 
-    // Chọn font theo nội dung
     const fontFamily = message === "Anh iu ♥"
         ? "Dancing Script"
         : "Cormorant Garamond";
 
-    // Kích thước font tối đa
-    const maxFontSize = message === "Anh iu ♥" ? 110 : 100;
+    // Xác định điện thoại
+    const isMobile = window.innerWidth <= 600;
 
-    // Tính font responsive theo kích thước màn hình
-    let fontSize = Math.min(
-        maxFontSize,
-        canvasWidth * (message === "Anh iu ♥" ? 0.22 : 0.14),
-        canvasHeight * 0.16
-    );
+    // Chia dòng riêng cho điện thoại
+    let lines = (
+        isMobile && message === "Chúc mừng sinh nhật"
+    )
+        ? ["Chúc mừng", "sinh nhật"]
+        : [message];
 
-    // Thiết lập font
-    textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
+    // Kích thước font
+    let fontSize = message === "Anh iu ♥" ? 110 : 100;
 
-    // Giới hạn chiều rộng chữ ở 90% màn hình
-    const maxTextWidth = canvasWidth * 0.75;
+    if (isMobile) {
+        fontSize = 65;
+    }
 
-    // Giới hạn chiều cao chữ
-    const maxTextHeight = canvasHeight * 0.2;
+    // Giới hạn kích thước font
+    const maxTextWidth = canvasWidth * 0.85;
+    const maxTextHeight = canvasHeight * 0.35;
 
-    // Đo kích thước chữ
-    const metrics = textCtx.measureText(message);
-
-    const textWidth = metrics.width;
-
-    const textHeight =
-        metrics.actualBoundingBoxAscent +
-        metrics.actualBoundingBoxDescent;
-
-    // Tính tỷ lệ thu nhỏ
-    const widthScale = maxTextWidth / textWidth;
-
-    const heightScale = textHeight > 0
-        ? maxTextHeight / textHeight
-        : 1;
-
-    const scale = Math.min(1, widthScale, heightScale);
-
-    // Điều chỉnh font
-    fontSize *= scale;
-
-    textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
-
-    // Căn giữa chữ
     textCtx.textAlign = "center";
     textCtx.textBaseline = "middle";
     textCtx.fillStyle = "white";
 
-    textCtx.fillText(
-        message,
-        canvasWidth / 2,
-        canvasHeight / 2
+    // Tự động điều chỉnh font theo dòng dài nhất
+    textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
+
+    let longestWidth = Math.max(
+        ...lines.map(line => textCtx.measureText(line).width)
     );
+
+    if (longestWidth > maxTextWidth) {
+        fontSize *= maxTextWidth / longestWidth;
+    }
+
+    // Kiểm tra chiều cao tổng thể
+    const lineHeight = fontSize * 1.15;
+    const totalHeight = lines.length * lineHeight;
+
+    if (totalHeight > maxTextHeight) {
+        fontSize *= maxTextHeight / totalHeight;
+    }
+
+    textCtx.font = `600 ${fontSize}px "${fontFamily}"`;
+
+    // Vẽ từng dòng vào chính giữa Canvas
+    lines.forEach((line, index) => {
+
+        const y = canvasHeight / 2
+            + (index - (lines.length - 1) / 2) * lineHeight;
+
+        textCtx.fillText(
+            line,
+            canvasWidth / 2,
+            y
+        );
+
+    });
 
     // Lấy dữ liệu hình ảnh
     const imageData = textCtx.getImageData(
@@ -277,9 +283,7 @@ function getTextPositions(message) {
             let index = (y * canvasWidth + x) * 4;
 
             if (imageData.data[index + 3] > 128) {
-
                 positions.push({ x, y });
-
             }
 
         }
@@ -288,8 +292,6 @@ function getTextPositions(message) {
 
     return positions;
 }
-
-
 
 function formText(message) {
 
