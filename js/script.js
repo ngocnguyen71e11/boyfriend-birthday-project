@@ -820,12 +820,12 @@ const questions = [
     },
 
     {
-        question: "Mình yêu nhau ngày nào?",
+        question: "Ngày tồi tệ nhất với em là ngày nào",
         answers: [
             "04/05/2026",
             "08/07/2026",
             "06/08/2026",
-            "Ai mà nhớ"
+            "Ngày không có anh"
         ],
         correctAnswer: 3
     },
@@ -1061,24 +1061,43 @@ const letterScreen = document.getElementById("letterScreen");
 
 const openLetterButton = document.getElementById("openLetterButton");
 
+function openThirdLetter() {
+
+    isThirdLetterMode = true;
+    isSecretMode = false;
+
+    // Hiển thị màn hình bức thư
+    letterScreen.classList.add("show");
+
+}
+
 openLetterButton.addEventListener("click", function () {
 
     const letterContainer = document.querySelector(".letter-container");
-    // Lựa chọn nội dung thư theo kết quả trò chơi
     const normalContent = document.getElementById("normalLetterContent");
     const secretContent = document.getElementById("secretLetterContent");
+    const thirdContent = document.getElementById("thirdLetterContent");
 
-    if (isSecretMode) {
+    // Ẩn tất cả nội dung trước
+    normalContent.classList.remove("active");
+    secretContent.classList.remove("active");
+    thirdContent.classList.remove("active");
+
+    // Hiển thị đúng bức thư
+    if (isThirdLetterMode) {
+
+        thirdContent.classList.add("active");
+
+    } else if (isSecretMode) {
 
         secretContent.classList.add("active");
-        normalContent.classList.remove("active");
 
     } else {
 
         normalContent.classList.add("active");
-        secretContent.classList.remove("active");
 
     }
+
 
     // Lật nắp thư
     openLetterButton.classList.add("open");
@@ -1089,5 +1108,81 @@ openLetterButton.addEventListener("click", function () {
         letterContainer.classList.add("open");
 
     }, 800);
+
+});
+
+
+// ===== XỬ LÝ MÀN HÌNH NHẬP MẬT KHẨU =====
+
+const lockScreen = document.getElementById("lockScreen");
+const passwordDots = document.querySelectorAll("#passwordDots span");
+const passwordMessage = document.getElementById("passwordMessage");
+const wrongAttemptCounter = document.getElementById("wrongAttemptCounter");
+const numberKeys = document.querySelectorAll(".key[data-digit]");
+
+let enteredPassword = "";
+let wrongAttempts = 0;
+let isThirdLetterMode = false;
+function updatePasswordDots() {
+    passwordDots.forEach((dot, index) => {
+        dot.classList.toggle("filled", index < enteredPassword.length);
+    });
+}
+
+function resetPassword() {
+    enteredPassword = "";
+    updatePasswordDots();
+}
+
+function checkPassword() {
+
+    // Mật khẩu bình thường
+    if (enteredPassword === "2912") {
+
+        passwordMessage.textContent = "";
+        lockScreen.style.display = "none";
+
+        startButton.click();
+
+        return;
+    }
+
+    // Mật khẩu bí mật chỉ có tác dụng ở lần thứ 6
+    if (enteredPassword === "6826" && wrongAttempts === 5) {
+
+        passwordMessage.textContent = "";
+        lockScreen.style.display = "none";
+
+        openThirdLetter();
+
+        return;
+    }
+
+    // Các trường hợp nhập sai
+    wrongAttempts++;
+
+    wrongAttemptCounter.textContent = `💔 ${wrongAttempts}/5`;
+
+    passwordMessage.textContent = "Mật khẩu không đúng, vui lòng thử lại.";
+    passwordMessage.className = "error";
+
+    resetPassword();
+}
+
+numberKeys.forEach(key => {
+
+    key.addEventListener("click", function () {
+
+        if (enteredPassword.length >= 4) return;
+
+        enteredPassword += this.dataset.digit;
+
+        updatePasswordDots();
+
+        if (enteredPassword.length === 4) {
+            checkPassword();
+        }
+
+    });
 
 });

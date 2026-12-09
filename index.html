@@ -28,14 +28,51 @@
     <canvas id="particleCanvas"></canvas>
     <div id="solarSystemContainer"></div>
 
-    <div class="container">
+    <div class="container" id="lockScreen">
 
-        <h1></h1>
+        <div class="lock-content">
 
-        <button id="startButton">
-            click tại đây
-        </button>
+            <h1>Mời anh nhập mật khẩu để mở khóa</h1>
+
+            <div class="password-dots" id="passwordDots">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <p id="passwordMessage"> </p>
+            <p id="wrongAttemptCounter" class="attempt-counter"></p>
+
+            <div class="keypad">
+                <button class="key" data-digit="1">1</button>
+                <button class="key" data-digit="2">2</button>
+                <button class="key" data-digit="3">3</button>
+
+                <button class="key" data-digit="4">4</button>
+                <button class="key" data-digit="5">5</button>
+                <button class="key" data-digit="6">6</button>
+
+                <button class="key" data-digit="7">7</button>
+                <button class="key" data-digit="8">8</button>
+                <button class="key" data-digit="9">9</button>
+
+                <button class="key key-empty" disabled></button>
+                <button class="key" data-digit="0">0</button>
+            </div>
+
+        </div>
+
     </div>
+
+    <button id="startButton" style="display: none;">
+        click tại đây
+    </button>
+
+    <!-- Giữ lại nút cũ để tiếp tục kích hoạt hiệu ứng trái tim -->
+    <button id="startButton" style="display: none;">
+        click tại đây
+    </button>
     <div id="clickHint">→</div>
     <div id="welcomeScreen">
 
@@ -129,24 +166,50 @@
 
                 <!-- Nội dung thư thông thường -->
                 <div id="normalLetterContent" class="letter-text">
-
-                    Nội dung thư dành cho người chiến thắng.
-
+                    Chào Anh!
+                    Chúc anh - chàng trai em thương
+                    Tuổi mới sẽ luôn vui vẻ, hạnh phúc,
+                    luôn thành công và gặp nhiều may mắn trên con đường anh chọn.
+                    Em hy vọng chúng ta cùng nhau cố gắng vượt qua tất cả anh nhé..
+                    Sẽ nắm tay cùng nhau đi qua thêm nhiều năn sau nữa,
+                    Thứ em muốn là chúng ra cùng hạnh phúc với nhau,
+                    chứ không phải là chúc phúc cho nhau!!
                 </div>
 
 
                 <!-- Nội dung thư bí mật -->
                 <div id="secretLetterContent" class="letter-text">
+                    Em thật lòng không muốn anh mở được bức thư này vì đây là một lá thư tồi tệ mà em viết
+                    "Cẩm tú cầu là loài hoa em ghét
+                    Ngày 8/7 là ngày tồi tệ nhất của em
+                    Tính xấu của em là thù dai nhớ lâu"
+                    Thực sự có nhiều lúc em cảm thấy mệt mỏi, không muốn cố gắng cho mối quan hệ này nữa, không phải vì anh không yêu em, không phải vì anh không quan tâm em, 
+                    mà vì em không buông bỏ được chuyện cũ. Em biết điều đấy là không tốt, nhưng đầu em cứ không ngừng nghĩ ngợi.
+                    
 
-                    Nội dung thư bí mật dành cho người khám phá Easter Egg.
+                </div>
 
+                <!-- Nội dung bức thư bí mật thứ 3 -->
+                <div id="thirdLetterContent" class="letter-text">
+                    Chào Anh Yêu!
+                    Nếu anh nhập sai mật khẩu 5 lần và nhập đúng mật khẩu thứ 6, thì anh sẽ đọc được lá thư này:
+                    5 lần là 5 năm em âm thầm thích anh
+                    6826 là ngày mà em chính thức xác nhận mối quan hệ với anh
+                    5 năm đó là khoảng thời gian tồi tệ với em. Không có gì tệ hơn là đơn phương thích một người mà không biết được người đó có tình cảm với mình hay không.
+                    Em nghĩ mình là một người kém may mắn, vì có lẽ em đã dùng gần hết sự may mắn của mình để gặp được anh, để yêu anh.
+                    Nên mong anh trong thương lai sẽ yêu thương em, trân trọng, nhẹ nhàng với em, anh nhé!
                 </div>
 
                 <div class="letter-signature">
-                    Người yêu của anh
+                    <img src="./images/img-icon-gif.GIF" alt="A litter heart" class="letter-gif">
+                    <div class="letter-signature">
+                        Người yêu của anh
+                    </div>
                 </div>
 
+
             </div>
+
 
         </div>
 

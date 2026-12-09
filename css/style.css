@@ -651,7 +651,7 @@ body.solar-mode .container {
 .letter-paper {
     position: absolute;
 
-    width: 260px;
+    width: 460px;
     min-height: 320px;
 
     padding: 30px 25px;
@@ -696,10 +696,13 @@ body.solar-mode .container {
 
 /* Chữ ký */
 .letter-signature {
-    margin-top: 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: px;
 
     font-family: 'Dancing Script', cursive;
-    font-size: 25px;
+    /* font-size: 25px; */
 
     text-align: right;
     color: #8d5368;
@@ -724,13 +727,198 @@ body.solar-mode .container {
 
 /* Mặc định ẩn cả hai nội dung */
 #normalLetterContent,
-#secretLetterContent {
+#secretLetterContent,
+#thirdLetterContent {
     display: none;
 }
 
-/* Chỉ hiện nội dung được lựa chọn */
 #normalLetterContent.active,
-#secretLetterContent.active {
+#secretLetterContent.active,
+#thirdLetterContent.active {
     display: block;
 }
 
+/* icon trong thư */
+.letter-gif {
+    display: block;
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin: 0;
+}
+
+.signature-name {
+    font-size: 25px;
+    margin-top: 3px;
+}
+
+
+/* ============================= */
+/* PASSWORD LOCK SCREEN */
+/* ============================= */
+
+#lockScreen.container {
+    position: fixed;
+    inset: 0;
+
+    width: 100vw;
+    height: 100vh;
+    min-height: 100vh;
+
+    transform: none;
+    top: 0;
+    left: 0;
+
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(2, 6, 17, 0.65);
+}
+
+.lock-content {
+    width: 100%;
+    max-width: 340px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.lock-content h1 {
+    width: 100%;
+    margin-bottom: 35px;
+
+    color: #d9f3ff;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.5px;
+}
+
+.password-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+
+    margin-bottom: 18px;
+}
+
+.password-dots span {
+    display: block;
+
+    width: 13px;
+    height: 13px;
+
+    border: 1px solid #8edcff;
+    border-radius: 50%;
+
+    transition: 0.2s;
+}
+
+.password-dots span.filled {
+    background: #8edcff;
+    box-shadow: 0 0 12px #54caff;
+}
+
+#passwordMessage {
+    height: 20px;
+    margin-bottom: 18px;
+
+    color: #ff8eaa;
+    font-size: 12px;
+    text-align: center;
+}
+
+.keypad {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(3, 68px);
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+}
+
+.key {
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(142, 220, 255, 0.4);
+    border-radius: 50%;
+
+    background: rgba(40, 150, 255, 0.08);
+    color: #d9f3ff;
+
+    font-size: 22px;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.key:hover {
+    background: rgba(40, 150, 255, 0.25);
+    box-shadow: 0 0 15px rgba(84, 202, 255, 0.35);
+}
+
+.key:active {
+    transform: scale(0.92);
+}
+
+.key-empty {
+    visibility: hidden;
+}
+
+.key-delete {
+    font-size: 25px;
+    color: #9bdfff;
+}
+
+#passwordMessage.error {
+    color: #ff8eaa;
+}
+
+#passwordMessage.success {
+    color: #9dffcf;
+}
+
+@media (max-width: 480px) {
+    .lock-content h1 {
+        font-size: 22px;
+    }
+
+    .keypad {
+        gap: 12px;
+    }
+
+    .key {
+        width: 62px;
+        height: 62px;
+    }
+}
+.attempt-counter {
+    min-height: 28px;
+    margin: 8px 0 15px;
+    color: #ff8eaa;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    letter-spacing: 1px;
+    transition: 0.3s ease;
+}
+
+.attempt-counter:empty {
+    visibility: hidden;
+}
