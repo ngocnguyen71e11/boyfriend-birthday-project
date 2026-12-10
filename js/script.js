@@ -1142,6 +1142,10 @@ function checkPassword() {
         passwordMessage.textContent = "";
         lockScreen.style.display = "none";
 
+        // Bắt đầu phát nhạc
+        const introMusic = document.getElementById("introMusic");
+        introMusic.currentTime = 0;
+        introMusic.play();
         startButton.click();
 
         return;

@@ -591,6 +591,10 @@ window.showSolarSystem = function () {
 
     solarContainer.classList.add("active");
 
+    const introMusic = document.getElementById("introMusic");
+    introMusic.pause();
+    introMusic.currentTime = 0;
+
     // Ẩn mũi tên trước
     clickHint.classList.remove("show");
 
