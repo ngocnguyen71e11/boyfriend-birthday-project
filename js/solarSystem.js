@@ -588,17 +588,17 @@ const clickHint = document.getElementById("clickHint");
 window.showSolarSystem = function () {
 
     document.body.classList.add("solar-mode");
-
     solarContainer.classList.add("active");
 
     const introMusic = document.getElementById("introMusic");
-    introMusic.pause();
-    introMusic.currentTime = 0;
 
-    // Ẩn mũi tên trước
+    if (introMusic) {
+        introMusic.pause();
+        introMusic.currentTime = 0;
+    }
+
     clickHint.classList.remove("show");
 
-    // Hiện mũi tên sau 5 giây
     setTimeout(() => {
         clickHint.classList.add("show");
     }, 5000);

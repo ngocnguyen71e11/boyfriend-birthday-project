@@ -922,3 +922,13 @@ body.solar-mode .container {
 .attempt-counter:empty {
     visibility: hidden;
 }
+
+/* Đảm bảo mũi tên luôn hiển thị trên hệ Mặt Trời */
+body.solar-mode #clickHint {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    color: #8bdcff !important;
+    z-index: 9999 !important;
+    pointer-events: auto;
+}

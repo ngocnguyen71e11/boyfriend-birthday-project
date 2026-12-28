@@ -16,6 +16,7 @@ let targetZoom = 1.5;
 let explosionFrames = 0;
 let birthdayFrames = 0;
 let loveBlinkFrames = 0;
+let cakeFrames = 0;
 let isLoveBlinking = true;
 
 let nextText = "";
@@ -326,6 +327,150 @@ function formText(message) {
 
 }
 
+
+// ===== TẠO HÌNH BÁNH SINH NHẬT SỐ 25 =====
+
+function getCakePositions() {
+    const cakeCanvas = document.createElement("canvas");
+    cakeCanvas.width = canvasWidth;
+    cakeCanvas.height = canvasHeight;
+
+    const c = cakeCanvas.getContext("2d");
+
+    const scale = Math.min(
+        canvasWidth / 900,
+        canvasHeight / 650,
+        1.2
+    );
+
+    const cx = canvasWidth / 2;
+    const cy = canvasHeight / 2;
+
+    c.translate(cx, cy);
+    c.scale(scale, scale);
+
+    c.strokeStyle = "#ffffff";
+    c.fillStyle = "#ffffff";
+    c.lineWidth = 5;
+
+    // Đĩa bánh
+    c.beginPath();
+    c.ellipse(0, 105, 185, 18, 0, 0, Math.PI * 2);
+    c.stroke();
+
+    // Thân bánh
+    c.beginPath();
+    c.moveTo(-155, -25);
+    c.lineTo(-155, 75);
+    c.quadraticCurveTo(-155, 95, -135, 95);
+    c.lineTo(135, 95);
+    c.quadraticCurveTo(155, 95, 155, 75);
+    c.lineTo(155, -25);
+    c.stroke();
+
+    // Mặt trên bánh
+    c.beginPath();
+    c.ellipse(0, -25, 155, 35, 0, 0, Math.PI * 2);
+    c.stroke();
+
+    // Lớp kem chảy
+    c.beginPath();
+    c.moveTo(-155, -15);
+    c.lineTo(-155, 5);
+    c.quadraticCurveTo(-135, 35, -115, 5);
+    c.quadraticCurveTo(-95, -15, -75, 10);
+    c.quadraticCurveTo(-55, 45, -35, 8);
+    c.quadraticCurveTo(-10, -15, 10, 10);
+    c.quadraticCurveTo(35, 45, 55, 5);
+    c.quadraticCurveTo(80, -15, 100, 10);
+    c.quadraticCurveTo(125, 35, 155, 0);
+    c.stroke();
+
+    // Ba cây nến
+    [-65, 0, 65].forEach(x => {
+        c.beginPath();
+        c.moveTo(x, -55);
+        c.lineTo(x, -125);
+        c.stroke();
+
+        // Ngọn lửa
+        c.beginPath();
+        c.ellipse(x, -137, 8, 13, 0, 0, Math.PI * 2);
+        c.fill();
+    });
+
+    // Số 25 trên mặt trước bánh
+    c.font = '600 76px "Cormorant Garamond"';
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("25", 0, 48);
+
+    // Lấy tọa độ các đốm sáng
+    const imageData = c.getImageData(
+        0, 0, cakeCanvas.width, cakeCanvas.height
+    );
+
+    const positions = [];
+
+    for (let y = 0; y < cakeCanvas.height; y += 3) {
+        for (let x = 0; x < cakeCanvas.width; x += 3) {
+            const index = (y * cakeCanvas.width + x) * 4;
+
+            if (imageData.data[index + 3] > 100) {
+                positions.push({ x, y });
+            }
+        }
+    }
+
+    return positions;
+}
+
+
+// Đưa các hạt sáng hội tụ thành bánh
+function formCake() {
+    const positions = getCakePositions();
+
+    rotationX = 0;
+    rotationY = 0;
+
+    heartZoom = 1.5;
+    targetZoom = 1.5;
+
+    particles.forEach((particle, index) => {
+        const point = positions[
+            Math.floor(index * positions.length / particles.length)
+        ];
+
+        if (!point) return;
+
+        particle.targetX =
+            (point.x - canvasWidth / 2) / 1.5;
+
+        particle.targetY =
+            (point.y - canvasHeight / 2) / 1.5;
+
+        particle.targetZ = (Math.random() - 0.5) * 5;
+        particle.opacity = 1;
+    });
+}
+
+
+// Làm bánh sinh nhật tan thành các đốm sáng
+function startCakeExplosion() {
+    currentState = "cakeExploding";
+    explosionFrames = 0;
+
+    particles.forEach(particle => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 7 + 3;
+
+        particle.vx = Math.cos(angle) * speed;
+        particle.vy = Math.sin(angle) * speed;
+        particle.vz = (Math.random() - 0.5) * 8;
+    });
+}
+
+
 for (let i = 0; i < 1000; i++) {
     particles.push(new Particle());
 }
@@ -494,6 +639,8 @@ function animate() {
     }
 
     // 7. Hiển thị lời chúc cuối
+
+    // 7. Hiển thị lời yêu và hiệu ứng nhấp nháy
     else if (currentState === "love") {
 
         loveBlinkFrames++;
@@ -512,16 +659,80 @@ function animate() {
                 particle.opacity = 1;
             });
 
+            // Sau khi chữ Anh iu nhấp nháy,
+            // các hạt bắt đầu hội tụ thành bánh sinh nhật
             if (loveBlinkFrames === 181) {
 
-                window.showSolarSystem();
+                formCake();
 
+                gatherFrames = 0;
+                cakeFrames = 0;
+
+                currentState = "cakeGathering";
             }
-
         }
 
         draw3DParticles();
+    }
 
+
+    // 8. Các hạt hội tụ thành bánh sinh nhật
+    else if (currentState === "cakeGathering") {
+
+        gatherFrames++;
+
+        particles.forEach(particle => {
+            particle.moveToTarget();
+        });
+
+        draw3DParticles();
+
+        if (gatherFrames >= 150) {
+
+            currentState = "cake";
+            cakeFrames = 0;
+        }
+    }
+
+
+    // 9. Giữ bánh sinh nhật trên màn hình
+    else if (currentState === "cake") {
+
+        draw3DParticles();
+
+        cakeFrames++;
+
+        // Giữ bánh khoảng 4 giây
+        if (cakeFrames >= 240) {
+
+            startCakeExplosion();
+        }
+    }
+
+
+    // 10. Bánh tan thành ánh sáng, chuyển sang Hệ Mặt Trời
+    else if (currentState === "cakeExploding") {
+
+        explosionFrames++;
+
+        particles.forEach(particle => {
+
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            particle.z += particle.vz;
+
+            particle.vx *= 0.97;
+            particle.vy *= 0.97;
+            particle.vz *= 0.97;
+
+        });
+
+        draw3DParticles();
+
+        if (explosionFrames >= 45) {
+
+            window.showSolarSystem();
+        }
     }
 
     requestAnimationFrame(animate);
@@ -766,7 +977,7 @@ const questions = [
     },
 
     {
-        question: "em thích thể loại nhạc nào?",
+        question: "Em thích thể loại nhạc nào?",
         answers: [
             "K-pop",
             "V-pop",
@@ -787,23 +998,23 @@ const questions = [
         correctAnswer: 0
     },
     {
-        question: "Em thích đi đâu:",
+        question: "Lần tiếp theo đi du lịch cùng nhau, em muốn chúng mình đi đâu?:",
         answers: [
-            "Đi ăn",
-            "Đi du lịch",
-            "Đi dạo",
-            "Đi uống nước"
+            "Huế",
+            "Saint Pertersburg",
+            "Trung Quốc",
+            "Thái Lan"
         ],
         correctAnswer: 1
     },
 
     {
-        question: "em thích loại son nào nhất?",
+        question: "Nếu được sở hữu một bảo bối của Doremon em sẽ chọn cái gì?",
         answers: [
-            "Son dưỡng",
-            "Son lì",
-            "Son tint",
-            "Son kem"
+            "Cái túi",
+            "Bánh mì chuyển ngữ",
+            "Cánh cửa thần kỳ",
+            "Cỗ máy thời gian"
         ],
         correctAnswer: 2
     },
@@ -820,25 +1031,25 @@ const questions = [
     },
 
     {
-        question: "Ngày tồi tệ nhất với em là ngày nào",
+        question: "Giấu hiệu nào cho biết là em đang giận",
         answers: [
-            "04/05/2026",
-            "08/07/2026",
-            "06/08/2026",
-            "Ngày không có anh"
+            "Em không sao, em bình thường",
+            "Khi em nói em giận",
+            "Em không biết giận",
+            "Ngắt kết nối tất cả các trang mạng xã hội"
         ],
         correctAnswer: 3
     },
 
     {
-        question: "Em mà biến thành con gián anh có yêu em không?",
+        question: "Khi hai đứa giận nhau, em mong muốn anh sẽ làm gì đầu tiên?",
         answers: [
-            "Có",
-            "có",
-            "Có",
-            "Có"
+            "Phân tích cho em hiểu ai đúng ai sai",
+            "Rủ em đi ăn món ngon để làm hòa",
+            "Xin lỗi và ôm em trước, đúng sai tính sau",
+            "Cho em không gian yên tĩnh một lúc rồi mới nói chuyện"
         ],
-        correctAnswer: 3
+        correctAnswer: 2
     }
 ];
 
@@ -1018,21 +1229,29 @@ const joinButton = document.getElementById("joinButton");
 joinButton.addEventListener("click", function () {
 
     // Ẩn màn hình chào mừng
-    const welcomeScreen = document.getElementById("welcomeScreen");
+    joinButton.addEventListener("click", function () {
 
-    welcomeScreen.classList.remove("show");
+        // Ẩn màn hình chào mừng
+        const welcomeScreen = document.getElementById("welcomeScreen");
 
-    // Hiển thị màn hình Quiz
-    quizScreen.classList.add("show");
+        welcomeScreen.classList.remove("show");
 
-    // Đưa về câu hỏi đầu tiên
-    currentQuestionIndex = 0;
-    correctAnswers = 0;
-    selectedAnswers = Array(10).fill(null);
-    isSecretMode = false;
+        // Ẩn mũi tên khi chuyển sang Quiz
+        clickHint.classList.remove("show");
 
-    // Hiển thị câu hỏi
-    showQuestion();
+        // Hiển thị màn hình Quiz
+        quizScreen.classList.add("show");
+
+        // Đưa về câu hỏi đầu tiên
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        selectedAnswers = Array(10).fill(null);
+        isSecretMode = false;
+
+        // Hiển thị câu hỏi
+        showQuestion();
+
+    });
 
 });
 const retryButton = document.getElementById("retryButton");
