@@ -1371,7 +1371,7 @@ function checkPassword() {
     }
 
     // Mật khẩu bí mật chỉ có tác dụng ở lần thứ 6
-    if (enteredPassword === "6826" && wrongAttempts === 5) {
+    if (enteredPassword === "0721" && wrongAttempts === 5) {
 
         passwordMessage.textContent = "";
         lockScreen.style.display = "none";
